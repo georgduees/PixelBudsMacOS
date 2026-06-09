@@ -415,7 +415,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// template image so it follows the menu bar tint when used without a
     /// badge (Off/Unknown ANC).
     private static let budsTemplate: NSImage? = {
-        for bundle in [Bundle.main, Bundle.module] {
+        // In packaged builds we copy resources directly into Bundle.main.
+        // For `swift run` diagnostics keep a fallback to the generated SPM bundle.
+        let bundles: [Bundle] = {
+            var list: [Bundle] = [Bundle.main]
+            let mainURL = Bundle.main.bundleURL
+            let candidateURLs = [
+                mainURL.appendingPathComponent("PixelBudsMacOS_PixelBudsBar.bundle"),
+                mainURL.appendingPathComponent("Contents/Resources/PixelBudsMacOS_PixelBudsBar.bundle")
+            ]
+            for url in candidateURLs {
+                if let bundle = Bundle(url: url) {
+                    list.append(bundle)
+                }
+            }
+            return list
+        }()
+
+        for bundle in bundles {
             if let url = bundle.url(forResource: "BudsTemplate", withExtension: "png"),
                let img = NSImage(contentsOf: url) {
                 img.size = iconSize

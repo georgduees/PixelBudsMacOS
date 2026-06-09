@@ -46,15 +46,12 @@ cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/PixelBudsBar"
 
 # Copy the SPM resource bundle (holds localisation strings and other target
 # resources). SPM places it next to the binary in the build output directory;
-# Bundle.main looks for it inside Contents/Resources/ at runtime.
+# place it under Contents/Resources so codesign sees a valid app bundle shape.
 BIN_DIR="$(dirname "$BIN_PATH")"
 RESOURCE_BUNDLE="$BIN_DIR/PixelBudsMacOS_PixelBudsBar.bundle"
 if [[ -d "$RESOURCE_BUNDLE" ]]; then
     echo "→ Copying SPM resource bundle…"
-    # The generated resource_bundle_accessor.swift resolves the bundle as:
-    #   Bundle.main.bundleURL + "PixelBudsMacOS_PixelBudsBar.bundle"
-    # That resolves to the .app root, NOT Contents/Resources/ — so copy it there.
-    cp -R "$RESOURCE_BUNDLE" "$APP_DIR/"
+    cp -R "$RESOURCE_BUNDLE" "$APP_DIR/Contents/Resources/"
 else
     echo "  ⚠ SPM resource bundle not found at $RESOURCE_BUNDLE — localisations may be missing"
 fi
